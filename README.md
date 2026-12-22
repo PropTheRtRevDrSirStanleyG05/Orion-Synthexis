@@ -1,6 +1,10 @@
 # Orion-Synthexis
 
-Orion-Synthexis is a separate API and account/key dashboard project for IBM LinuxONE. This local review tree is distinct from Synthexis KeimKern Studio; it does not replace or modify that app's release assets or workflows. The current tree is not yet a self-contained build because its Rust core dependencies remain in the original repository; see [Standalone build dependency blocker](#standalone-build-dependency-blocker). The service has not been deployed or verified on native LinuxONE; there is no public ingress. The planned hostname is `orion.stanbeyond.edu.eu.org`. The sole public model ID is `orion-synthexis`.
+Orion-Synthexis is a separate API and account/key dashboard project for IBM LinuxONE. This local review tree is distinct from Synthexis KeimKern Studio; it does not replace or modify that app's release assets or workflows. The current tree is not yet a self-contained build because its Rust core dependencies remain in the original repository; see [Orion package build dependency blocker](#orion-package-build-dependency-blocker). The service has not been deployed or verified on native LinuxONE; there is no public ingress. The planned hostname is `orion.stanbeyond.edu.eu.org`. The sole public model ID is `orion-synthexis`.
+
+## Framework and product boundary
+
+Treat the AI architecture/core as a reusable framework. Orion-Synthexis is its current API/dashboard product consumer: Orion provides the IBM-facing account, API-key, and gateway layer while using the shared framework for its Pseudo-AI/Chimera path. The IBM package also retains the fixed LFM2.5-1.2B-Thinking GGUF fallback, and excludes Seed AI. Keep the framework reusable so future products could use it outside Orion; extracting or distributing a standalone framework product is a possible later direction, not part of the current Orion plan or this documentation change.
 
 ## Request flow and public no-key routes
 
@@ -84,17 +88,17 @@ One subsequent direct-core QEMU request used a 256-token cap, the local GGUF rou
 
 The Python gateway/community-pack suite passed all 67 tests in this project tree. In the original overlay/shared-core working tree, the focused Rust equivalence regression passed 1/1, and rustfmt plus diff checks passed. The full Rust suite was not run after the latest changes. Neither QEMU outcome establishes semantic correctness or an inference-capacity guarantee; complete inference and native IBM LinuxONE validation remain unverified.
 
-## Standalone build dependency blocker
+## Orion package build dependency blocker
 
 This project tree contains the Python gateway/dashboard and a small Rust launcher, but not the Rust inference core. `core/Cargo.toml` refers to `seedcore-lab` at `../..` and patches `llama-cpp-2` to `../../vendor/llama-cpp-2`; those are monorepo-relative paths and are absent from this project. `core/src/main.rs` imports `seedcore_lab::api::{ApiConfig, BackendMode}`. Building it therefore requires the root crate manifest and its internal source dependency closure, including the shared API, GGUF runtime, endian parser/dequantizer, tokenizer, session, and model modules, plus the vendored `llama-cpp-2` crate and its native build inputs. The QEMU and test results above used that external shared core; they do not show that this separate tree builds on its own. No model weights are included.
 
-The launcher only accepts the `pseudo` and `gguf` backends, and the public API has no Seed AI tier or route. However, the referenced shared crate is the broader Synthexis core, so this tree cannot claim a source-stripped Seed AI exclusion until a dedicated, trimmed Pseudo-AI/GGUF core is extracted and reviewed. No Rust build is claimed for this project tree.
+The launcher only accepts the `pseudo` and `gguf` backends, and the public API has no Seed AI tier or route. However, the referenced shared crate is the broader Synthexis framework, so this tree cannot claim a source-stripped Seed AI exclusion until a dedicated, trimmed Pseudo-AI/GGUF runtime for Orion is extracted and reviewed. That package-scoped dependency/scope-isolation work is distinct from productizing or distributing the reusable framework. No Rust build is claimed for this project tree.
 
 ## LinuxONE build and remaining production gates
 
 The Rust core requires a native big-endian `s390x` target for the LinuxONE package. The launcher and `scripts/verify-gguf.sh` require `GGUF` magic, a big-endian header version 1–3, the named LFM2.5-1.2B-Thinking filename, and a matching `ORION_LFM_GGUF_SHA256`; they reject little-endian headers even when the filename and digest match. A little-endian source must be converted with upstream llama.cpp's endian utility. BE conversion and model loading were exercised under QEMU as described above; complete inference, memory footprint, production speed, and native IBM validation remain unverified. Cross-build and QEMU checks are not native IBM validation.
 
-The gateway defaults to loopback and can bind to a specific configured IPv4/IPv6 address; the private cores remain loopback-only. No IBM host or public IP has been provided or configured, and no Cloudflare DNS record, public ingress, deployment, push, tag, or release has been created. Remaining gates include an authorized IBM host and its public-hosting/egress entitlement; extraction of the standalone core; native build and tested big-endian GGUF; measured capacity; current provider terms/privacy and endpoint verification; versioned user acceptance where required; budgeted provider credentials; durable protected backups and retention; external HTTPS/TLS, firewall/ingress, abuse controls, and security review. The in-memory upstream limiter must be shared or centrally coordinated before running multiple gateway processes against the same provider egress identity. The Synthexis app repository's release assets and workflows are outside this project.
+The gateway defaults to loopback and can bind to a specific configured IPv4/IPv6 address; the private cores remain loopback-only. No IBM host or public IP has been provided or configured, and no Cloudflare DNS record, public ingress, deployment, push, tag, or release has been created. Remaining gates include an authorized IBM host and its public-hosting/egress entitlement; an Orion-scoped trimmed Pseudo-AI/GGUF runtime to make the package self-contained and verify its Seed AI exclusion; native build and tested big-endian GGUF; measured capacity; current provider terms/privacy and endpoint verification; versioned user acceptance where required; budgeted provider credentials; durable protected backups and retention; external HTTPS/TLS, firewall/ingress, abuse controls, and security review. The in-memory upstream limiter must be shared or centrally coordinated before running multiple gateway processes against the same provider egress identity. The Synthexis app repository's release assets and workflows are outside this project.
 
 For a native build on an authorized LinuxONE host:
 
@@ -102,7 +106,7 @@ For a native build on an authorized LinuxONE host:
 scripts/build-linuxone.sh
 ```
 
-The build helper checks `s390x`/big-endian and targets Rust 1.94. In this project tree the command remains blocked until the shared core and vendored llama.cpp dependency are extracted. The source tree neither downloads model weights nor configures an IBM account.
+The build helper checks `s390x`/big-endian and targets Rust 1.94. In this project tree the command remains blocked until the Orion-scoped runtime dependency and vendored llama.cpp dependency are extracted. The source tree neither downloads model weights nor configures an IBM account.
 
 ## Package contents
 
