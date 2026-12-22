@@ -1,0 +1,25 @@
+# Local secrets and runtime state
+.env
+*.sqlite
+*.sqlite3
+*.db
+*.db-*
+*.log
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Model/checkpoint artifacts are not part of this source project
+*.gguf
+*.safetensors
+*.ckpt
+
+# Python and Rust generated files
+__pycache__/
+*.py[cod]
+target/
+core/target/
+build/
+dist/
+*.tar.gz

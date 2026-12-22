@@ -1,0 +1,30 @@
+[Unit]
+Description=Orion-Synthexis LinuxOne API gateway and key dashboard
+After=network-online.target orion-core@pseudo.service orion-core@gguf.service
+Requires=orion-core@pseudo.service orion-core@gguf.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=orion
+Group=orion
+EnvironmentFile=/etc/orion-linuxone/orion.env
+WorkingDirectory=/opt/orion-linuxone
+ExecStart=/usr/bin/python3 /opt/orion-linuxone/server.py
+Restart=on-failure
+RestartSec=5
+StateDirectory=orion-linuxone
+StateDirectoryMode=0750
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+NoNewPrivileges=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+LockPersonality=true
+RestrictSUIDSGID=true
+ReadWritePaths=/var/lib/orion-linuxone
+
+[Install]
+WantedBy=multi-user.target
